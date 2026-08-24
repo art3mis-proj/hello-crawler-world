@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { extname } from "node:path";
 
 const listed = execFileSync(
@@ -7,7 +7,7 @@ const listed = execFileSync(
   ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
   { encoding: "utf8" },
 );
-const files = listed.split("\0").filter(Boolean);
+const files = listed.split("\0").filter((file) => file && existsSync(file));
 const errors = [];
 
 const forbiddenExact = new Set(["AGENTS.md", "CLAUDE.md"]);
@@ -40,6 +40,11 @@ const secretPatterns = [
 ];
 
 for (const file of files) {
+  if (file.startsWith("public/downloads/")) {
+    errors.push(`${file}: gated downloads must never be stored in the public asset directory`);
+    continue;
+  }
+
   if (
     forbiddenExact.has(file) ||
     forbiddenPrefixes.some((prefix) => file.startsWith(prefix)) ||

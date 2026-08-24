@@ -7,6 +7,7 @@
     "build": "next build --webpack",
     "check:repo": "node scripts/check-repository.mjs",
     "generate:qr": "node scripts/generate-branded-qr.mjs",
+    "upload:stickers": "node scripts/upload-private-sticker.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
@@ -29,6 +30,7 @@
     "zod": "4.4.3"
   },
   "devDependencies": {
+    "@next/env": "^16.3.1",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "26.2.0",
     "@types/react": "19.2.18",
@@ -39,6 +41,7 @@
     "qr": "0.6.0",
     "supabase": "2.115.0",
     "tailwindcss": "4.3.3",
+    "tus-js-client": "^4.3.1",
     "typescript": "6.0.3",
     "vitest": "4.1.11"
   }

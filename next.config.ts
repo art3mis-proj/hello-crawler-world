@@ -45,18 +45,6 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source:
-          "/downloads/777004b14638342a905fb74dd91dc9b4e2ad08e61280c4037a32110d0d016fdd.pdf",
-        headers: [
-          {
-            key: "Content-Disposition",
-            value: 'attachment; filename="hello-crawler-stickers.pdf"',
-          },
-          { key: "Content-Type", value: "application/pdf" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-        ],
-      },
-      {
         source: "/:path*",
         headers: securityHeaders,
       },

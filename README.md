@@ -27,11 +27,25 @@ The countdown is intentionally scrambled every five seconds and is not a launch 
 
 ## Database
 
-The migrations create separate sticker-claim, anonymous-vote, and volunteer-interest tables. Every table has RLS enabled and forced. Browser roles receive no table privileges and cannot execute submission functions; only the server-side `service_role` can use the validated database functions.
+The migrations create separate sticker-claim, anonymous-vote, and volunteer-interest tables plus a private `sticker-downloads` Storage bucket. Every table has RLS enabled and forced. Browser roles receive no table privileges and cannot execute submission functions; only the server-side `service_role` can use the validated database functions.
 
 ```bash
 npx supabase start
 npx supabase db reset
+```
+
+## Sticker delivery
+
+The sticker PDF is never stored under `public/`. A permanent claim token is validated by the server,
+then exchanged for a 60-second, forced-download Supabase Storage URL. The bucket is private and has
+no browser-facing object policies.
+
+The canonical source file is kept outside Git at
+`docs/private/assets/stickers/hello-crawler-stickers.pdf`. After intentionally replacing that file,
+update the checksum-locked object name and constants together, then upload it with server credentials:
+
+```bash
+npm run upload:stickers -- /absolute/path/to/hello-crawler-stickers.pdf
 ```
 
 ## Verification
@@ -40,13 +54,15 @@ npx supabase db reset
 npm run verify
 ```
 
-`check:repo` fails if private planning folders, local environment files, design-source files,
-private-key material, or high-confidence production secrets enter the commit set. CI repeats the
-repository check, lint, typecheck, tests, and production build on every push and pull request.
+`check:repo` fails if gated downloads, private planning folders, local environment files,
+design-source files, private-key material, or high-confidence production secrets enter the commit
+set. CI repeats the repository check, lint, typecheck, tests, and production build on every push and
+pull request.
 
 ## Security boundary
 
 - Browser roles have no access to captured emails or votes; only the server-side Supabase secret can call the constrained database functions.
+- The sticker bucket is private. Valid permanent claim tokens produce only short-lived signed download URLs, and failures remain closed.
 - Submission endpoints accept same-origin JSON only, cap bodies at 4 KiB, validate every field,
   use honeypots, throttle bursts in memory, and return non-cacheable generic errors.
 - Claims without launch-notice consent store only a keyed email hash, not the raw email. Volunteer
