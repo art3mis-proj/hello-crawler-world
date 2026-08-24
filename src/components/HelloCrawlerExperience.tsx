@@ -175,7 +175,12 @@ function RewardLevel() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, launchNotice, website: "" }),
       });
-      const body = (await response.json()) as { ok?: boolean; message?: string; downloadUrl?: string };
+      const body = (await response.json()) as {
+        ok?: boolean;
+        message?: string;
+        downloadUrl?: string;
+        noticeStatus?: "not_requested" | "verification_sent" | "verification_unavailable";
+      };
 
       if (!response.ok || !body.ok || !body.downloadUrl) {
         setStatus("error");
@@ -184,7 +189,13 @@ function RewardLevel() {
       }
 
       setStatus("success");
-      setMessage("Reward unlocked. Your download is starting.");
+      setMessage(
+        body.noticeStatus === "verification_sent"
+          ? "Reward unlocked. Check your inbox to confirm the one opening notice. Your download is starting."
+          : body.noticeStatus === "verification_unavailable"
+            ? "Reward unlocked, but the confirmation email could not be sent. Refresh and submit again later if you want the opening notice. Your download is starting."
+            : "Reward unlocked. Your download is starting.",
+      );
       const link = document.createElement("a");
       link.href = body.downloadUrl;
       link.download = "hello-crawler-stickers.pdf";
